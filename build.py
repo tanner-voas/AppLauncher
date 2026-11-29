@@ -170,6 +170,24 @@ def dependency_tree(root, apps, registry, *, strict):
         return {'name':name,'version':package.get('version'),'commit':commit,'dependencies':children}
     return node(root,'AppLauncher',root_node=True)
 
+def stamp_policy_sensitive_assets(target):
+    """Make response-policy changes invalidate cached executable entrypoints.
+
+    The offline worker reuses complete HTTP responses by body hash. Without
+    this stamp a byte-identical HTML document can retain an old CSP forever.
+    Stamp the document and the dedicated worker before hashing the inventory;
+    ordinary unchanged assets and user data can still be reused.
+    """
+    digest=hashlib.sha256((target/'_headers').read_bytes()).hexdigest()
+    html=target/'index.html'
+    with html.open('ab') as out:
+        out.write(f'\n<!-- response-policy-sha256: {digest} -->\n'.encode('ascii'))
+    worker=target/'apps/charactermanager/python-worker.js'
+    if worker.is_file():
+        with worker.open('ab') as out:
+            out.write(f'\n// response-policy-sha256: {digest}\n'.encode('ascii'))
+
+
 def reader_groups(path):
     # The original archives are also prerequisites of each graded edition.
     if path.startswith('chapters/') and path.endswith('.zip'):
@@ -242,6 +260,7 @@ def build(*,allow_partial=False):
         'export const DEPENDENCY_TREE='+json.dumps(tree,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
     (TARGET/'apps-registry.js').write_text(
         'export const APPS=Object.freeze('+json.dumps(registry,ensure_ascii=False,separators=(',',':'))+');\n',encoding='utf-8')
+    stamp_policy_sensitive_assets(TARGET)
     assets=[]
     tile_icons={a['icon'].removeprefix('./') for a in registry if a.get('icon')}
     shell_names=set(HOST_FILES)|{'launcher-meta.js','apps-registry.js'}
