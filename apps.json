@@ -44,6 +44,17 @@
       "stylesheet": "./apps/gitmanager/styles.css",
       "service_button": true,
       "tile_icon": "src/icon-192.png"
+    },
+    {
+      "id": "charactermanager",
+      "name": "CharacterManager",
+      "glyph": "▤",
+      "source": "apps/charactermanager",
+      "distribution": "dist/charactermanager",
+      "destination": "apps/charactermanager",
+      "module": "./apps/charactermanager/app.js",
+      "stylesheet": "./apps/charactermanager/styles.css",
+      "tile_icon": "browser/icon-192.png"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# AppLauncher v0.1.23
+# AppLauncher v0.1.24
 
 **v0.1.17:** Compact header, automatic source-history tags and preserved production promotion.
 
@@ -149,3 +149,6 @@ The launcher pins `PWA-Core` in `shared/pwa-core`. Its build copies the shared u
 ## Git Manager (v0.1.20)
 
 Git Manager is hosted from `apps/gitmanager` and routes `/_git/v1/` to the `pwa-git-api` Worker. The Worker must be deployed first. The launcher does not forward privileged runner callbacks, does not contain GitHub credentials, and excludes Git API requests from its service-worker cache. Release reconciliation discovers all hosted Gitlinks under `apps/`, including the new app. See PWA-GitManager SETUP.md for configuration.
+
+### CharacterManager
+The existing `tanner-voas/unseen-character-manager` main is pinned at `apps/charactermanager`. Its package builds a self-contained browser runtime and its ordinary tile opens in the launcher document; Python and SQLite WebAssembly are self-hosted and included in the application offline pack. No dedicated server is required.

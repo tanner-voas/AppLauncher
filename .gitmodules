@@ -20,3 +20,7 @@
 	path = apps/gitmanager
 	url = https://github.com/tanner-voas/PWA-GitManager.git
 	branch = main
+[submodule "apps/charactermanager"]
+    path = apps/charactermanager
+    url = https://github.com/tanner-voas/unseen-character-manager.git
+    branch = main

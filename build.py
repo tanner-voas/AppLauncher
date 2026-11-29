@@ -47,12 +47,12 @@ def safe_failure(exc):
 def package_app(app):
     source=ROOT/safe_rel(app['source'])
     prepare_submodule(source)
-    # Ciyan pins the same shared library as its own nested submodule. Ensure
+    # Ciyan and CharacterManager pin shared libraries as nested submodules. Ensure
     # Cloudflare builds have initialized it even when they only cloned depth 1.
-    if app['id']=='ciyan' and (source/'.git').exists():
+    if app['id'] in ('ciyan','charactermanager') and (source/'.git').exists():
         subprocess.run(['git','submodule','update','--init','--recursive'],cwd=source,
                        check=True,timeout=150)
-    subprocess.run([sys.executable,'package.py'],cwd=source,check=True,timeout=300)
+    subprocess.run([sys.executable,'package.py'],cwd=source,check=True,timeout=600 if app['id']=='charactermanager' else 300)
     assets=source/safe_rel(app.get('distribution',f'dist/{app["id"]}'))
     if not assets.is_dir():raise RuntimeError('Missing app distribution')
     package=json.loads((source/'package.json').read_text(encoding='utf-8'))
