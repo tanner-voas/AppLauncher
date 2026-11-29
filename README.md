@@ -1,4 +1,4 @@
-# AppLauncher v0.1.24
+# AppLauncher v0.1.25
 
 **v0.1.17:** Compact header, automatic source-history tags and preserved production promotion.
 
@@ -152,3 +152,5 @@ Git Manager is hosted from `apps/gitmanager` and routes `/_git/v1/` to the `pwa-
 
 ### CharacterManager
 The existing `tanner-voas/unseen-character-manager` main is pinned at `apps/charactermanager`. Its package builds a self-contained browser runtime and its ordinary tile opens in the launcher document; Python and SQLite WebAssembly are self-hosted and included in the application offline pack. No dedicated server is required.
+
+Production reconciliation requires the AppLauncher Actions secret `APP_LAUNCHER_CHECKOUT_TOKEN`: a fine-grained GitHub PAT with Contents read on AppLauncher and all private recursive dependencies, including unseen-character-manager. Public dependencies need no extra grant. The workflow uses this credential for read operations only and the built-in repository-scoped `GITHUB_TOKEN` for atomic promotion to main and production. Cloudflare's separate GitHub installation also needs read access to any private build dependencies. Do not put token values in the repository or app.

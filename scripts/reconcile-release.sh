@@ -3,6 +3,9 @@
 # No force pushes. A concurrent human push must be preserved and retested.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/release-auth.sh
+# Keep promotion credentials out of app build/test subprocess environments.
+export -n APP_LAUNCHER_PUSH_TOKEN
 max_attempts=${RELEASE_MAX_ATTEMPTS:-4}
 case "$max_attempts" in ''|*[!0-9]*) exit 2;; esac
 ((max_attempts >= 1 && max_attempts <= 10)) || exit 2
@@ -84,7 +87,7 @@ for ((attempt=1; attempt<=max_attempts; attempt++)); do
     # Advance both branches together (or neither). A normal fast-forward-only
     # push rejects any competing main write. Never rebase an already-tested
     # candidate or force-push production, since that could bypass validation.
-    if ! git push --atomic origin "$candidate:refs/heads/main" "$candidate:refs/heads/production"; then
+    if ! release_push --atomic origin "$candidate:refs/heads/main" "$candidate:refs/heads/production"; then
         if [[ $(fetch_main) != "$base" ]]; then
             retry 'Concurrent push rejected the candidate; preserving upstream work'
             continue

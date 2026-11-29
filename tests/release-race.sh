@@ -9,7 +9,7 @@ export GIT_ALLOW_PROTOCOL=file
 export GIT_AUTHOR_NAME='Release test' GIT_AUTHOR_EMAIL='release-test@example.invalid'
 export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 export RELEASE_MAX_ATTEMPTS=3
-unset GITHUB_OUTPUT
+unset GITHUB_OUTPUT GITHUB_ACTIONS APP_LAUNCHER_PUSH_TOKEN
 make_repo() {
     git init -q --bare --initial-branch=main "$tmp/$1.git"
     git clone -q "$tmp/$1.git" "$tmp/$1"
@@ -27,7 +27,7 @@ for path in apps/ciyan apps/worldgen apps/ascendant apps/gitmanager shared/googl
     git -C "$tmp/launcher" submodule add -q "$tmp/$repo.git" "$path"
 done
 mkdir -p "$tmp/launcher/scripts"
-cp "$root/scripts/reconcile-release.sh" "$root/scripts/check-upstream-pins.sh" "$tmp/launcher/scripts/"
+cp "$root/scripts/reconcile-release.sh" "$root/scripts/check-upstream-pins.sh" "$root/scripts/release-auth.sh" "$tmp/launcher/scripts/"
 cat > "$tmp/launcher/scripts/verify-release.sh" <<'STUB'
 #!/bin/sh
 set -eu
