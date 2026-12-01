@@ -7,9 +7,9 @@ import {LAUNCHER_VERSION} from '../dist/launcher-meta.js';
 import {homeScreen,appLaunchUrl,activeAppId,launcherUrl,installHostApi} from '../dist/launcher.js';
 
 const read=(f)=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
-test('v0.1.5 displays host and all five application versions without changing workspace structure',()=>{
-  assert.equal(APPS.length,5);
-  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager']);
+test('v0.1.5 displays host and all six application versions without changing workspace structure',()=>{
+  assert.equal(APPS.length,6);
+  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager','storyforge']);
   assert.ok(APPS.every(app=>app.status==='ready'));
   assert.equal(APPS[0].id,'ciyan');
   assert.match(APPS[0].version,/^\d+\.\d+\.\d+$/);
@@ -28,6 +28,9 @@ test('v0.1.5 displays host and all five application versions without changing wo
   assert.match(html,/WorldGen/);
   assert.match(html,/data-launch-app="ascendant"/);
   assert.match(html,/data-launch-app="charactermanager"/);
+  assert.match(html,/data-launch-app="storyforge"/);
+  assert.ok(fs.existsSync(new URL('../dist/apps/storyforge/app.js',import.meta.url)));
+  assert.ok(!fs.existsSync(new URL('../dist/apps/storyforge/seed.json',import.meta.url)));
   assert.ok(fs.existsSync(new URL('../dist/apps/charactermanager/runtime/pyodide.asm.wasm',import.meta.url)));
   assert.match(html,/class="icon-btn launcher-service" data-launch-app="gitmanager"/);
   assert.doesNotMatch(html,/class="launcher-tile" data-launch-app="gitmanager"/);

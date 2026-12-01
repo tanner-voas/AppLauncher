@@ -55,6 +55,16 @@
       "module": "./apps/charactermanager/app.js",
       "stylesheet": "./apps/charactermanager/styles.css",
       "tile_icon": "browser/icon-192.png"
+    },
+    {
+      "id": "storyforge",
+      "name": "StoryForge",
+      "glyph": "✎",
+      "source": "apps/storyforge",
+      "distribution": "dist/storyforge",
+      "destination": "apps/storyforge",
+      "module": "./apps/storyforge/app.js",
+      "stylesheet": "./apps/storyforge/styles.css"
     }
   ]
 }

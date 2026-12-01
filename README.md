@@ -1,4 +1,4 @@
-# AppLauncher v0.1.26
+# AppLauncher v0.1.27
 
 **v0.1.17:** Compact header, automatic source-history tags and preserved production promotion.
 

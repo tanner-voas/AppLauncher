@@ -24,3 +24,7 @@
     path = apps/charactermanager
     url = https://github.com/tanner-voas/unseen-character-manager.git
     branch = main
+[submodule "apps/storyforge"]
+    path = apps/storyforge
+    url = https://github.com/tanner-voas/StoryForge.git
+    branch = main
