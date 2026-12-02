@@ -7,9 +7,9 @@ import {LAUNCHER_VERSION} from '../dist/launcher-meta.js';
 import {homeScreen,appLaunchUrl,activeAppId,launcherUrl,installHostApi} from '../dist/launcher.js';
 
 const read=(f)=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
-test('v0.1.5 displays host and all six application versions without changing workspace structure',()=>{
-  assert.equal(APPS.length,6);
-  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager','storyforge']);
+test('v0.1.5 displays host and all seven application versions without changing workspace structure',()=>{
+  assert.equal(APPS.length,7);
+  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager','storyforge','photocleaner']);
   assert.ok(APPS.every(app=>app.status==='ready'));
   assert.equal(APPS[0].id,'ciyan');
   assert.match(APPS[0].version,/^\d+\.\d+\.\d+$/);
@@ -29,6 +29,10 @@ test('v0.1.5 displays host and all six application versions without changing wor
   assert.match(html,/data-launch-app="ascendant"/);
   assert.match(html,/data-launch-app="charactermanager"/);
   assert.match(html,/data-launch-app="storyforge"/);
+  assert.match(html,/data-launch-app="photocleaner"/);
+  assert.ok(fs.existsSync(new URL('../dist/apps/photocleaner/app.js',import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../dist/apps/photocleaner/analysis.js',import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../dist/apps/photocleaner/icons/icon-192.png',import.meta.url)));
   assert.ok(fs.existsSync(new URL('../dist/apps/storyforge/app.js',import.meta.url)));
   assert.ok(!fs.existsSync(new URL('../dist/apps/storyforge/seed.json',import.meta.url)));
   assert.ok(fs.existsSync(new URL('../dist/apps/charactermanager/runtime/pyodide.asm.wasm',import.meta.url)));

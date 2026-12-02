@@ -65,6 +65,17 @@
       "destination": "apps/storyforge",
       "module": "./apps/storyforge/app.js",
       "stylesheet": "./apps/storyforge/styles.css"
+    },
+    {
+      "id": "photocleaner",
+      "name": "PhotoCleaner",
+      "glyph": "▧",
+      "source": "apps/photocleaner",
+      "distribution": "dist/photocleaner",
+      "destination": "apps/photocleaner",
+      "module": "./apps/photocleaner/app.js",
+      "stylesheet": "./apps/photocleaner/styles.css",
+      "tile_icon": "icons/icon-192.png"
     }
   ]
 }

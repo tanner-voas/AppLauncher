@@ -28,3 +28,7 @@
     path = apps/storyforge
     url = https://github.com/tanner-voas/StoryForge.git
     branch = main
+[submodule "apps/photocleaner"]
+    path = apps/photocleaner
+    url = https://github.com/tanner-voas/PhotoCleaner.git
+    branch = main

@@ -1,4 +1,6 @@
-# AppLauncher v0.1.27
+# AppLauncher v0.1.28
+
+**v0.1.28:** Register PhotoCleaner as a local-only photo review app.
 
 **v0.1.17:** Compact header, automatic source-history tags and preserved production promotion.
 
