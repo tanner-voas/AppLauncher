@@ -44,6 +44,13 @@ def safe_failure(exc):
         return re.sub(r'[/\\][\w./\\-]+','[path]',str(exc))[:140]
     return f'{type(exc).__name__} while packaging app'
 
+def app_metadata(source):
+    package=json.loads((source/'package.json').read_text(encoding='utf-8'))
+    if not isinstance(package.get('deprecated',False),bool):
+        raise ValueError('Application deprecated flag must be boolean')
+    return package
+
+
 def package_app(app):
     source=ROOT/safe_rel(app['source'])
     prepare_submodule(source)
@@ -141,7 +148,7 @@ def dependency_tree(root, apps, registry, *, strict):
     labels={app['source']:('Ciyan' if app['id']=='ciyan' else app['name']) for app in apps}
     labels['shared/google-drive']='PWA-GoogleDrive'
     labels['shared/pwa-core']='PWA-Core'
-    ready={app['id'] for app in registry if app['status']=='ready'}
+    ready={app['id'] for app in registry if app['status'] in ('ready','deprecated')}
     def node(directory, label=None, expected=None, root_node=False):
         package_path=directory/'package.json'
         package=json.loads(package_path.read_text(encoding='utf-8')) if package_path.is_file() else {}
@@ -167,7 +174,7 @@ def dependency_tree(root, apps, registry, *, strict):
             order=['shared/pwa-core','shared/google-drive',*(a['source'] for a in apps)]
             links.sort(key=lambda item: (order.index(item[0]) if item[0] in order else len(order),item[0]))
         children=[node(directory/safe_rel(path),labels.get(path) if root_node else None,sha) for path,sha in links]
-        return {'name':name,'version':package.get('version'),'commit':commit,'dependencies':children}
+        return {'name':name,'version':package.get('version'),'commit':commit,'dependencies':children,**({'deprecated':True} if package.get('deprecated') is True else {})}
     return node(root,'AppLauncher',root_node=True)
 
 def stamp_policy_sensitive_assets(target):
@@ -237,6 +244,18 @@ def build(*,allow_partial=False):
         entry={k:app[k] for k in ('id','name','glyph','module','stylesheet')}
         if app.get('service_button'):entry['serviceButton']=True
         try:
+            source=ROOT/safe_rel(app['source'])
+            if not (source/'package.json').is_file():prepare_submodule(source)
+            metadata=app_metadata(source)
+            if metadata.get('deprecated') is True:
+                version=str(metadata['version'])
+                commit=git_output('rev-parse','HEAD',cwd=source) if not allow_partial else None
+                # Keep release metadata, but never run package.py or emit entrypoints/assets.
+                entry={'id':app['id'],'name':app['name'],'version':version,'status':'deprecated'}
+                provenance.append({'id':app['id'],'version':version,'commit':commit,'deprecated':True})
+                registry.append(entry)
+                print(f"  DEPRECATED {app['id']} v{version}")
+                continue
             version=package_app(app)
             commit=git_output('rev-parse','HEAD',cwd=ROOT/safe_rel(app['source'])) if not allow_partial else None
             provenance.append({'id':app['id'],'version':version,'commit':commit})
@@ -290,7 +309,8 @@ def build(*,allow_partial=False):
              for field in ('module','stylesheet') if entry.get(field)} for entry in registry if entry['status']=='ready'}
     }
     (TARGET/'release-manifest.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n',encoding='utf-8')
-    print(f'AppLauncher v{host_version}: {len(apps)-failed} ready, {failed} failed, {len(required)} mandatory / {len(assets)} available offline assets, cache={name}')
+    deprecated=sum(a['status']=='deprecated' for a in registry)
+    print(f'AppLauncher v{host_version}: {len(apps)-failed-deprecated} ready, {failed} failed, {deprecated} deprecated, {len(required)} mandatory / {len(assets)} available offline assets, cache={name}')
     print(f'Cloudflare static bundle: {TARGET}')
 
 if __name__=='__main__':

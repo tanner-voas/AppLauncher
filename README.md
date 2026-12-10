@@ -1,4 +1,6 @@
-# AppLauncher v0.1.28
+# AppLauncher v0.1.29
+
+**v0.1.29:** Honor versioned application deprecation from the pinned root `package.json`; retain metadata and Git pins but omit all deprecated application assets and launch entrypoints.
 
 **v0.1.28:** Register PhotoCleaner as a local-only photo review app.
 

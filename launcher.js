@@ -9,12 +9,12 @@ import {LAUNCHER_VERSION,DEPENDENCY_TREE} from './launcher-meta.js';
 // Add future entries here, with their own modules and storage namespaces.
 export function launcherUrl(current){return new URL('./',current).href;}
 export function appLaunchUrl(current,id){
-  if(!APPS.some(app=>app.id===id&&app.status!=='failed'))throw new Error('Application unavailable');
+  if(!APPS.some(app=>app.id===id&&app.status==='ready'))throw new Error('Application unavailable');
   const next=new URL(launcherUrl(current));next.searchParams.set('app',id);return next.href;
 }
 export function activeAppId(current){
   const url=new URL(current);const id=url.searchParams.get('app');
-  return APPS.some(app=>app.id===id)?id:null;
+  return APPS.some(app=>app.id===id&&app.status==='ready')?id:null;
 }
 
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
@@ -26,16 +26,19 @@ export function versionTreeMarkup(tree){
   return `<li><div class="launcher-version-node"><span>${escapeHtml(tree.name)}</span><strong>${version}</strong>${tree.commit?`<code title="${escapeHtml(tree.commit)}">${escapeHtml(tree.commit.slice(0,12))}</code>`:''}</div>${children.length?`<ul>${children.map(versionTreeMarkup).join('')}</ul>`:''}</li>`;
 }
 function versionDialog(){
-  return `<dialog class="launcher-info-dialog" data-version-dialog aria-labelledby="launcher-info-title"><div class="launcher-info-heading"><h2 id="launcher-info-title">Package versions</h2><button type="button" class="icon-btn" data-close-versions aria-label="Close package versions" autofocus>×</button></div><p class="launcher-info-note">Versions and commits packaged in this release. Works offline. Server-side deployments may differ.</p><ul class="launcher-version-tree">${versionTreeMarkup(DEPENDENCY_TREE)}</ul></dialog>`;
+  const dependencies=DEPENDENCY_TREE.dependencies||[];
+  const deprecated=dependencies.filter(node=>node.deprecated);
+  const active={...DEPENDENCY_TREE,dependencies:dependencies.filter(node=>!node.deprecated)};
+  return `<dialog class="launcher-info-dialog" data-version-dialog aria-labelledby="launcher-info-title"><div class="launcher-info-heading"><h2 id="launcher-info-title">Package versions</h2><button type="button" class="icon-btn" data-close-versions aria-label="Close package versions" autofocus>×</button></div><p class="launcher-info-note">Versions and commits packaged in this release. Works offline. Server-side deployments may differ.</p><ul class="launcher-version-tree">${versionTreeMarkup(active)}</ul>${deprecated.length?`<h3>Deprecated</h3><p class="launcher-info-note">Retained for reference; not installed or launchable.</p><ul class="launcher-version-tree">${deprecated.map(versionTreeMarkup).join('')}</ul>`:''}</dialog>`;
 }
 export function homeScreen(current){
   const failures=APPS.filter(app=>app.status==='failed');
-  const services=APPS.filter(app=>app.serviceButton).map(app=>{
+  const services=APPS.filter(app=>app.serviceButton&&app.status!=='deprecated').map(app=>{
     const id=escapeHtml(app.id),name=escapeHtml(app.name);
     const icon=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><path d="M6 7.5v9M18 7.5v3a4 4 0 0 1-4 4H6"/></svg>`;
     return app.status==='failed'?`<button class="icon-btn launcher-service" disabled title="${name} unavailable" aria-label="${name} unavailable">${icon}</button>`:`<a class="icon-btn launcher-service" data-launch-app="${id}" href="${appLaunchUrl(current,app.id)}" aria-label="Open ${name}" title="${name}">${icon}</a>`;
   }).join('');
-  const tiles=APPS.filter(app=>!app.serviceButton).map(app=>{
+  const tiles=APPS.filter(app=>!app.serviceButton&&app.status!=='deprecated').map(app=>{
     const failed=app.status==='failed';
     const name=escapeHtml(app.name),glyph=escapeHtml(app.glyph),id=escapeHtml(app.id);
     // Preserve the glyph underneath the image as a network/offline fallback.
@@ -90,7 +93,7 @@ let launching=false;
 export async function launchApp(id){
   const selected=APPS.find(app=>app.id===id);
   if(!selected||launching)return;
-  if(selected.status==='failed')throw new Error(`${selected.name} is unavailable: its build failed`);
+  if(selected.status!=='ready')throw new Error(`${selected.name} is unavailable: ${selected.status==='deprecated'?'deprecated':'build failed'}`);
   launching=true;
   const previous=location.href;
   try{
@@ -152,6 +155,7 @@ export async function startLauncher(){
   registerWorker();
 
   const id=activeAppId(location.href);
+  if(!id&&new URL(location.href).searchParams.has('app'))history.replaceState(null,'',launcherUrl(location.href));
   if(id){
     const selected=APPS.find(app=>app.id===id);
     if(selected.status==='failed'){history.replaceState(null,'',launcherUrl(location.href));return renderHome();}

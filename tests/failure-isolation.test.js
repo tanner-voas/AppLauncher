@@ -18,14 +18,17 @@ test('a failed app and absent submodule do not block a healthy app or service wo
  try{
   for(const p of ['build.py','index.html','launcher.js','workspace.css','viewport-lock.js','manifest.webmanifest','_headers','package.json','icons','shared/google-drive/src','shared/pwa-core/src','shared/pwa-core/build','shared/pwa-core/package.json'])copy(p,temp);
   const app=name=>({id:name,name, glyph:name[0],source:`apps/${name}`,destination:`apps/${name}`,distribution:`dist/${name}`,module:`./apps/${name}/app.js`,stylesheet:`./apps/${name}/styles.css`});
-  fs.writeFileSync(path.join(temp,'apps.json'),JSON.stringify({apps:[app('good'),app('broken'),app('missing')]}));
-  fakeApp(temp,'good');fakeApp(temp,'broken',true);
+  fs.writeFileSync(path.join(temp,'apps.json'),JSON.stringify({apps:[app('good'),app('broken'),app('missing'),app('retired')]}));
+  fakeApp(temp,'good');fakeApp(temp,'broken',true);fakeApp(temp,'retired',true);
+  fs.writeFileSync(path.join(temp,'apps/retired/package.json'),JSON.stringify({version:'1.2.4',deprecated:true}));
   const output=execFileSync('python3',['build.py','--allow-partial'],{cwd:temp,encoding:'utf8',stdio:['ignore','pipe','pipe']});
   assert.match(output,/1 ready, 2 failed/);
   const registry=fs.readFileSync(path.join(temp,'dist/apps-registry.js'),'utf8');
   assert.match(registry,/"id":"good".*"status":"ready"/);
   assert.match(registry,/"id":"broken".*"status":"failed"/);
   assert.match(registry,/"id":"missing".*"status":"failed"/);
+  assert.match(registry,/"id":"retired".*"status":"deprecated"/);
+  assert.equal(fs.existsSync(path.join(temp,'dist/apps/retired')),false);
   assert.equal(fs.existsSync(path.join(temp,'dist/apps/good/app.js')),true);
   assert.equal(fs.existsSync(path.join(temp,'dist/apps/broken/app.js')),false);
   const sw=fs.readFileSync(path.join(temp,'dist/sw.js'),'utf8');
@@ -39,6 +42,14 @@ test('a failed app and absent submodule do not block a healthy app or service wo
   assert.match(html,/launcher-tile-failed/);
   assert.doesNotMatch(html,/data-launch-app="broken"/);
   assert.throws(()=>appLaunchUrl('https://example.org/','broken'),/unavailable/);
+  assert.throws(()=>appLaunchUrl('https://example.org/','retired'),/unavailable/);
+  assert.doesNotMatch(html,/data-launch-app="retired"/);
+  assert.match(html,/<h3>Deprecated<\/h3>/);
+  assert.doesNotMatch(sw,/apps\/retired\//);
+  fakeApp(temp,'retired');
+  fs.writeFileSync(path.join(temp,'apps/retired/package.json'),JSON.stringify({version:'1.2.5',deprecated:false}));
+  execFileSync('python3',['build.py','--allow-partial'],{cwd:temp,stdio:'pipe'});
+  assert.equal(fs.existsSync(path.join(temp,'dist/apps/retired/app.js')),true);
   // A failed strict build must fail AND remove any preexisting preview dist.
   // Deploying a leftover preview after a failed production preflight is unsafe.
   const strict=await import('node:child_process').then(m=>m.spawnSync('python3',['build.py'],{cwd:temp,encoding:'utf8'}));
