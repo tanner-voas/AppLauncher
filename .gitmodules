@@ -32,3 +32,8 @@
     path = apps/photocleaner
     url = https://github.com/tanner-voas/PhotoCleaner.git
     branch = main
+
+[submodule "apps/imageplayground"]
+    path = apps/imageplayground
+    url = https://github.com/tanner-voas/ImagePlayground.git
+    branch = main

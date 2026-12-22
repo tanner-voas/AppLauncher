@@ -1,4 +1,6 @@
-# AppLauncher v0.1.29
+# AppLauncher v0.1.30
+
+**v0.1.30:** Host ImagePlayground, a profile-scoped layered image editor with Drive-backed projects and offline/local PNG export. Its code and render worker are included in its offline app pack.
 
 **v0.1.29:** Honor versioned application deprecation from the pinned root `package.json`; retain metadata and Git pins but omit all deprecated application assets and launch entrypoints.
 

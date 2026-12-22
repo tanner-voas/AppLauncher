@@ -76,6 +76,16 @@
       "module": "./apps/photocleaner/app.js",
       "stylesheet": "./apps/photocleaner/styles.css",
       "tile_icon": "icons/icon-192.png"
+    },
+    {
+      "id": "imageplayground",
+      "name": "ImagePlayground",
+      "glyph": "▧",
+      "source": "apps/imageplayground",
+      "distribution": "dist/imageplayground",
+      "destination": "apps/imageplayground",
+      "module": "./apps/imageplayground/app.js",
+      "stylesheet": "./apps/imageplayground/style.css"
     }
   ]
 }

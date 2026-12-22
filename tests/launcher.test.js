@@ -9,8 +9,8 @@ import {homeScreen,appLaunchUrl,activeAppId,launcherUrl,installHostApi} from '..
 const read=(f)=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
 const ready=id=>APPS.find(a=>a.id===id)?.status==='ready';
 test('displays host and active app tiles; deprecated apps are metadata only',()=>{
-  assert.equal(APPS.length,7);
-  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager','storyforge','photocleaner']);
+  assert.equal(APPS.length,8);
+  assert.deepEqual(APPS.map(a=>a.id),['ciyan','worldgen','ascendant','gitmanager','charactermanager','storyforge','photocleaner','imageplayground']);
   assert.ok(APPS.every(app=>['ready','deprecated'].includes(app.status)));
   assert.equal(APPS[0].id,'ciyan');
   assert.match(APPS[0].version,/^\d+\.\d+\.\d+$/);
